@@ -1,0 +1,32 @@
+# Предварительная декларация Orchestra; v0.5 получает TaskSpec через Python API.
+# YAML пока не загружается движком; это не нативная конфигурация Codex.
+schema_version: 1
+project:
+  name: Orchestra
+  language: ru
+execution:
+  provider: codex
+  max_parallel_agents: 2
+  max_fix_iterations: 3
+  require_tests: true
+  require_review: true
+agents:
+  architect:
+    instructions: agents/architect.md
+  developer:
+    instructions: agents/developer.md
+  qa_engineer:
+    instructions: agents/qa_engineer.md
+  reviewer:
+    instructions: agents/reviewer.md
+workflows:
+  software_development:
+    instructions: workflows/software_development.md
+paths:
+  workspace: workspace
+  reports: reports
+  logs: logs
+permissions:
+  allow_push: false
+  allow_deployment: false
+  allow_production_access: false

@@ -1,0 +1,75 @@
+{
+  "task_id": "workflow-demo",
+  "state": "accepted",
+  "cycle": 0,
+  "last_seq": 16,
+  "reports": [
+    {
+      "task_id": "workflow-demo",
+      "role": "architect",
+      "status": "completed",
+      "summary": "Scripted demo callback, no AI invocation",
+      "artifacts": [],
+      "checks": [],
+      "issues": [],
+      "next_step": "Continue deterministic demonstration",
+      "payload": {
+        "plan": "Demonstrate state transitions and a real subprocess check",
+        "developer_paths": [],
+        "qa_paths": [],
+        "criteria": [
+          "real-command-completed"
+        ]
+      }
+    },
+    {
+      "task_id": "workflow-demo",
+      "role": "developer",
+      "status": "completed",
+      "summary": "Scripted demo callback, no AI invocation",
+      "artifacts": [],
+      "checks": [],
+      "issues": [],
+      "next_step": "Continue deterministic demonstration",
+      "payload": {}
+    },
+    {
+      "task_id": "workflow-demo",
+      "role": "qa_engineer",
+      "status": "completed",
+      "summary": "Scripted demo callback, no AI invocation",
+      "artifacts": [],
+      "checks": [],
+      "issues": [],
+      "next_step": "Continue deterministic demonstration",
+      "payload": {}
+    },
+    {
+      "task_id": "workflow-demo",
+      "role": "reviewer",
+      "status": "completed",
+      "summary": "Scripted demo callback, no AI invocation",
+      "artifacts": [],
+      "checks": [],
+      "issues": [],
+      "next_step": "Continue deterministic demonstration",
+      "payload": {
+        "verdict": "approved",
+        "accepted_criteria": [
+          "real-command-completed"
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "check_id": "python-demo",
+      "status": "completed",
+      "returncode": 0,
+      "stdout": "ORCHESTRA_CHECK_OK\r\n",
+      "stderr": "",
+      "errors": []
+    }
+  ],
+  "issues": []
+}
