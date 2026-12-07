@@ -595,6 +595,10 @@ Core завершён и принят 2026-12-07; результаты и огр
 
 ### v0.6 — Git и изоляция
 
+2026-12-07 пользователь выбрал сначала Git без системных установок. Подэтап
+v0.6a завершён и принят; технический backend v0.6b остаётся pending.
+Подробности — раздел 23 и reports/v0.6-report.md.
+
 - Работа с репозиториями.
 - Отдельные ветки.
 - Изоляция изменений.
@@ -850,3 +854,62 @@ push/deployment не было. Проверены Windows/Python 3.14.7/Pytest 9
 
 Следующий этап v0.6: Git, отдельные рабочие окружения и техническое разграничение
 записи перед разрешением автономного codewriting workflow.
+
+## 23. Git-подэтап v0.6a — 2026-12-07
+
+Статус v0.6a: accepted после реальных проверок, QA и заключительного Reviewer approved.
+Весь v0.6 с технической изоляцией не завершён: v0.6b остаётся pending.
+
+Пользователь явно выбрал «Сначала Git, без системных установок». Worktree и
+проверка scopes не объявляются sandbox. Технический backend/изоляция v0.6b
+остаётся отдельным невыполненным этапом; существующий Codex bridge read-only.
+
+До начала работы root/master не имел коммитов. Главный агент рассмотрел индекс
+из 36 проверенных файлов v0.5 и создал первый локальный baseline:
+749e8c8df05441c61209d0e1aa65549492743d0d. Новые v0.6 файлы туда не включались.
+Использована существующая Git identity, global config не менялся, push не было.
+Упоминания отсутствия коммитов в предыдущих разделах — историческое состояние.
+
+Architect зафиксировал docs/workspace-isolation-contract.md до реализации.
+Developer создал src/orchestra/workspaces.py и examples/run_workspace_demo.py;
+QA независимо подготовил tests/test_workspaces.py; Reviewer одобрил код.
+Максимум два субагента одновременно, разные области записи. Продуктовых
+пакетов исправления после передачи QA не было — цикл 0.
+
+GitWorkspaceManager создаёт detached worktree от закреплённого commit OID.
+Dirty/untracked source не копируются. Экспорт проверяет staged и конечные файлы,
+включая ignored/untracked, удаления и обе стороны rename, затем сохраняет raw
+bytes и manifest с SHA256/размерами. Нет apply/merge/commit/cleanup/remove APIs.
+Поддерживаются regular files; protected/secret-like names, ссылки/hardlinks,
+неподдерживаемые modes и выход за scopes блокируются. 8 MiB/file или Git output,
+64 MiB суммарного кандидата; ошибки не возвращают exported.
+
+Первый targeted запуск: exit 1, 88 passed, 2 failed, 2 skipped. QA независимо
+подтвердил две ошибки fixtures: hidden .git требовал r+b вместо wb на Windows,
+linked-source тест передавал allowed_root-предка вопреки контракту. Ожидаемые
+отказы продукта сохранены. Повтор этих двух случаев: exit 0, 2 passed.
+Заключительный полный набор: exit 0, **460 passed, 3 skipped in 86.98s**
+(90 новых PASS/2 новых SKIP + 370 прежних PASS/1 прежний SKIP). Все SKIP — Windows
+WinError 1314 при создании symlink; hardlink проверен. Не засчитывать SKIP как PASS.
+
+Настоящая disposable Git demo главного агента: exit 0, два worktree и два пакета,
+source HEAD/index/dirty/untracked сохранены. Отдельная реальная проверка на
+Orchestra от baseline 749e8c8: exit 0, ROOT_GIT_PROBE_PASS, два worktree,
+ровно один синтетический added файл экспортирован без появления в source.
+Проверены неизменные source HEAD/branch/index, hashes tracked и список untracked.
+Служебная регистрация worktree в общем gitdir — ожидаемая Git-операция.
+
+Сохранены reports/v0.6-root-probe.json и reports/v0.6-candidate/ с manifest/rawblob.
+Это scripted производители, не AI-команда и не доказательство OS isolation.
+Для точности raw *.bin добавлен repository-local .gitattributes -text: Git не
+должен нормализовать CRLF и нарушать SHA256. Все свидетельства — reports/v0.6-report.md.
+
+Docker/Windows Sandbox не найдены, WSL сообщает, что не установлен; их установки
+не выполнялись по выбору пользователя. Это не доказательство отсутствия всех
+других backend. Trusted repo/config и остановленный producer обязательны;
+filters, symlink race и OS-доступ к чужим файлам этот Git-подэтап не изолирует.
+POSIX-ветка отдельно не проверена. Полноценная автономная запись кода и
+автоматическое слияние кандидатов в core v0.5 пока не реализованы.
+
+Следующий этап — отдельно выбрать и реально проверить technical backend v0.6b;
+не выдавать Git-разделение за завершение всей изоляции.

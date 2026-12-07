@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "repo": "C:\\Users\\GalArt\\Orchestra",
+  "workspace": "C:\\Users\\GalArt\\Orchestra\\.cache\\v06-root-670b50228f6041d2b9270251fdb9b0d1\\producer-one",
+  "baseline": "749e8c8df05441c61209d0e1aa65549492743d0d",
+  "scopes": [
+    "orchestra-scripted-candidate.txt"
+  ],
+  "changes": [
+    {
+      "path": "orchestra-scripted-candidate.txt",
+      "action": "added",
+      "sha256": "4f252c313ecc035ad4ad75ef27be68846a6b44ffc674b1caf02a46e32cf1b926",
+      "size": 49,
+      "content_file": "files/000000.bin"
+    }
+  ]
+}

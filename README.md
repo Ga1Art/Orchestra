@@ -1,6 +1,6 @@
 # Orchestra
 
-Orchestra — проект универсальной мультиагентной системы, начиная с команды разработки ПО. Подготовлены инструкции команды (v0.2), учебный Payroll Demo (v0.3), адаптер Codex CLI (v0.4) и детерминированное ядро одного workflow (v0.5). Настоящие run/resume адаптера проверены на CLI 0.174.0. Полноценная автономная разработка с записью кода через текущий read-only мост пока не поддерживается.
+Orchestra — проект универсальной мультиагентной системы, начиная с команды разработки ПО. Подготовлены инструкции команды (v0.2), учебный Payroll Demo (v0.3), адаптер Codex CLI (v0.4), ядро workflow (v0.5) и Git-менеджер рабочих копий (v0.6a). Настоящие run/resume адаптера проверены на CLI 0.174.0. Автономная запись кода через текущий read-only мост и техническая изоляция процессов пока не поддерживаются.
 
 ## Файлы команды
 
@@ -21,16 +21,21 @@ Orchestra/
 ├── src/orchestra/
 │   ├── orchestrator.py
 │   ├── runners.py
+│   ├── workspaces.py
 │   └── providers/codex.py
-├── examples/run_workflow_demo.py
+├── examples/
+│   ├── run_workflow_demo.py
+│   └── run_workspace_demo.py
 ├── tests/
 │   ├── test_payroll.py
 │   ├── test_codex_adapter.py
-│   └── test_orchestrator.py
+│   ├── test_orchestrator.py
+│   └── test_workspaces.py
 ├── reports/
 └── docs/
     ├── codex-capabilities.md
-    └── orchestrator-contract.md
+    ├── orchestrator-contract.md
+    └── workspace-isolation-contract.md
 ```
 
 [AGENTS.md](AGENTS.md) задаёт постоянные правила, [workflow](workflows/software_development.md) — порядок работы, [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) — решения и прогресс. Папки workspace/, reports/ и logs/ используются по мере появления соответствующих артефактов. Все текстовые файлы сохраняются в UTF-8.
@@ -107,8 +112,9 @@ print(result.net_salary)  # 71950.00
 
 ## Следующий этап
 
-v0.6 — Git и изолированные рабочие окружения. Сейчас scopes задают договорённость
-исполнителей, а не техническое разграничение доступа.
+v0.6b — выбор и проверка технического backend изоляции. По решению пользователя
+сначала выполняется v0.6a Git-only, без системных установок. Scopes и worktree
+не являются техническим разграничением доступа.
 
 ## Адаптер Codex CLI — v0.4
 
@@ -254,3 +260,70 @@ try {
 прав Windows, не засчитывается как успешный. Реальная scripted demo завершилась
 accepted/cycle0; её [снимок состояния](reports/v0.5-demo-state.json) и
 [журнал](reports/v0.5-demo-journal.jsonl) сохранены для изучения.
+
+## Git-подэтап — v0.6a
+
+`src/orchestra/workspaces.py` содержит `GitWorkspaceManager`. Он создаёт отдельные
+detached worktree от одного закреплённого коммита и экспортирует проверяемые
+кандидаты. [Контракт](docs/workspace-isolation-contract.md) задаёт ограничения
+формата и доверия. Применения изменений к основному checkout, merge, force,
+reset/clean и автоматического удаления в API нет.
+
+У репозитория теперь есть локальный baseline v0.5: `749e8c8` (36 рассмотренных
+файлов). Его создание не означает отправку на GitHub. Библиотека сама никогда
+не создаёт commit. Dirty/untracked файлы source не переносятся в worktree:
+исходная точка — сохранённый commit, а не текущее незакоммиченное содержимое.
+
+`GitWorkspaceManager(repo, allowed_root).prepare(new_path)` возвращает
+`prepared` либо `blocked`. Внутри repo allowed_root должен быть Git-ignored,
+например `.cache`. Worktree всегда создаётся в новом каталоге и detached HEAD;
+последующие вызовы того же manager используют первоначальный commit, даже если
+source HEAD сдвинется.
+
+`manager.export(workspace, scopes, export_dir=new_path)` сравнивает baseline
+с конечными файлами и отдельно проверяет index. В область проверки попадают
+staged, unstaged, ignored/untracked, удаления и обе стороны переименования.
+Успешный результат `exported` сохраняет `manifest.json` и raw bytes под числовыми
+именами в files/. SHA256 и размер позволяют проверить каждый файл. Это данные
+для просмотра, не применение patch и не одобрение кода.
+
+Минимальный формат поддерживает regular files; ссылки, reparse points, hardlinks,
+submodules, изменение file mode и секретоподобные имена блокируются. Лимиты:
+8 MiB на файл/вывод Git и 64 MiB суммарного содержимого кандидата. Ошибка Git/IO,
+превышение лимита или выход за scopes не объявляются успешным экспортом.
+Repo/config/Git binary и производитель изменений должны быть доверенными;
+producer необходимо остановить перед export. Race с заменой файлов не защищён.
+
+Настоящая Git-demo без сети и AI создаёт **disposable** repo внутри .cache,
+два worktree и два пакета кандидатов; root-репозиторий она не commit-ит:
+
+```powershell
+$repoRoot = (Get-Location).Path
+New-Item -ItemType Directory -Force .cache | Out-Null
+$gitDemo = Join-Path $repoRoot ('.cache/git-demo-' + [guid]::NewGuid().ToString('N'))
+$previousPythonPath = $env:PYTHONPATH
+try {
+    $env:PYTHONPATH = Join-Path $repoRoot 'src'
+    .venv/Scripts/python.exe examples/run_workspace_demo.py --run-dir $gitDemo
+} finally {
+    $env:PYTHONPATH = $previousPythonPath
+}
+```
+
+Демонстрационные worktree и пакеты остаются для осмотра. Модуль не удаляет их
+автоматически. Служебная регистрация worktree записывается в общий gitdir;
+исходная ветка, index и пользовательские файлы при операциях менеджера сохраняются.
+
+Worktree разделяет наборы изменений, но не права процесса: Git описывает общую
+метаинформацию linked worktrees в [официальной документации](https://git-scm.com/docs/git-worktree).
+Проверка scope после работы не предотвращает доступ к чужим файлам. Поэтому
+v0.6a не включает запуск недоверенных producers, OS sandbox или автоматическое
+слияние кандидатов в workflow v0.5. CodexAgentRunner остаётся read-only.
+Docker/WSL не устанавливались, системные настройки не менялись.
+
+Результаты и текущая граница v0.6a/v0.6b — в [отчёте v0.6](reports/v0.6-report.md).
+Полный набор: **460 passed, 3 skipped**; пропуски относятся к symlink без прав
+Windows. Сохранены [manifest настоящего кандидата](reports/v0.6-candidate/manifest.json)
+и [свидетельство проверки на текущем проекте](reports/v0.6-root-probe.json).
+В .gitattributes raw `*.bin` помечены `-text -diff -merge`: Git не должен менять
+CRLF-байты, размер и SHA256 или выполнять текстовое слияние этих данных.

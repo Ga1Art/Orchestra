@@ -1,0 +1,2 @@
+# Candidate blobs are byte-exact: Git must not normalize their CRLF bytes.
+*.bin -text -diff -merge
