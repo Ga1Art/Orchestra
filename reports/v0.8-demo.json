@@ -1,0 +1,110 @@
+{
+  "status": "V08_FRESH_PROCESS_CLI_PASS",
+  "run_dir": "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6",
+  "accepted_ticket": "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6\\accept\\ticket",
+  "approval_digest": "494aaf4801a9f07a5fefb86a241cd5bd3210ad9af2c43d6f9f7c1563ed67603d",
+  "rejected_ticket": "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6\\reject\\ticket",
+  "workflow_actual_check_exit": 0,
+  "approval_persisted_after_new_process": true,
+  "replay_preserved_journal_receipt": true,
+  "source_head_index_preserved": true,
+  "rejected_source_unchanged": true,
+  "original_workflow_run_dir": "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6\\accept\\managed\\producer\\.cache\\workflow",
+  "archived_workflow_evidence": "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6\\accept\\workflow-evidence",
+  "orchestra_source_applied": false,
+  "decisions_are_test_only": true,
+  "calls": [
+    {
+      "args": [
+        "demo",
+        "--workspace",
+        "C:\\Users\\GalArt\\Orchestra",
+        "--run-dir",
+        "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6\\accept"
+      ],
+      "returncode": 0
+    },
+    {
+      "args": [
+        "status",
+        "--workspace",
+        "C:\\Users\\GalArt\\Orchestra",
+        "--approval-dir",
+        "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6\\accept\\ticket"
+      ],
+      "returncode": 0
+    },
+    {
+      "args": [
+        "approve",
+        "--workspace",
+        "C:\\Users\\GalArt\\Orchestra",
+        "--approval-dir",
+        "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6\\accept\\ticket",
+        "--digest",
+        "494aaf4801a9f07a5fefb86a241cd5bd3210ad9af2c43d6f9f7c1563ed67603d",
+        "--reference",
+        "TEST ONLY: user authorized disposable v0.8 CLI demonstration, not Orchestra source application"
+      ],
+      "returncode": 0
+    },
+    {
+      "args": [
+        "status",
+        "--workspace",
+        "C:\\Users\\GalArt\\Orchestra",
+        "--approval-dir",
+        "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6\\accept\\ticket"
+      ],
+      "returncode": 0
+    },
+    {
+      "args": [
+        "approve",
+        "--workspace",
+        "C:\\Users\\GalArt\\Orchestra",
+        "--approval-dir",
+        "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6\\accept\\ticket",
+        "--digest",
+        "494aaf4801a9f07a5fefb86a241cd5bd3210ad9af2c43d6f9f7c1563ed67603d",
+        "--reference",
+        "TEST ONLY: user authorized disposable v0.8 CLI demonstration, not Orchestra source application"
+      ],
+      "returncode": 0
+    },
+    {
+      "args": [
+        "demo",
+        "--workspace",
+        "C:\\Users\\GalArt\\Orchestra",
+        "--run-dir",
+        "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6\\reject"
+      ],
+      "returncode": 0
+    },
+    {
+      "args": [
+        "reject",
+        "--workspace",
+        "C:\\Users\\GalArt\\Orchestra",
+        "--approval-dir",
+        "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6\\reject\\ticket",
+        "--digest",
+        "f61593cc32aa8a7c6f4dd12c52a5d6ff1a2d8d0bdee24787366d933604f40bbb",
+        "--reference",
+        "TEST ONLY: reject disposable fixture"
+      ],
+      "returncode": 0
+    },
+    {
+      "args": [
+        "status",
+        "--workspace",
+        "C:\\Users\\GalArt\\Orchestra",
+        "--approval-dir",
+        "C:\\Users\\GalArt\\Orchestra\\.cache\\v08-cli-7fc5414d20804500aaed03a9d286ace6\\reject\\ticket"
+      ],
+      "returncode": 0
+    }
+  ]
+}

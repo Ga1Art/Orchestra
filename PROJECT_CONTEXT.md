@@ -913,3 +913,143 @@ POSIX-ветка отдельно не проверена. Полноценна�
 
 Следующий этап — отдельно выбрать и реально проверить technical backend v0.6b;
 не выдавать Git-разделение за завершение всей изоляции.
+
+## 24. Исследование native sandbox v0.6b — 2026-12-07
+
+Пользователь поручил действовать без системных установок. Исследован native MXC
+в установленном Codex CLI 0.174.0: локальная help и version-pinned официальные
+schema/source подтверждают explicit `windows.sandbox=mxc`, прямой `sandbox COMMAND`,
+named permissions и managed config. Legacy setup/fallback не применялись.
+
+Synthetic startup без модели: внутри внешнего sandbox exit 1 / HRESULT
+0x80070002, при разрешённом запуске вне него exit 0 / ORCHESTRA_MXC_STARTED.
+Это проверка только startup с built-in профилем, не файловой изоляции.
+Следующие custom-profile попытки не запустили child из-за отсутствующих
+SystemDrive, затем LOCALAPPDATA в минимальном environment. Canary сохранён;
+отсутствие child не считается успешным запретом операций.
+
+MXC требует host LOCALAPPDATA и может создавать там служебные runtime directories.
+Automatic approval review отклонил следующую попытку из-за возможных записей вне
+Orchestra, запрещённых AGENTS.md. На запрос узкого исключения пользователь ответил
+«Нет, записи только внутри Orchestra». Повтор/обход не допускается.
+Mandatory strict native matrix пока NOT_RUN,
+v0.6b blocked; autonomous codewriting и core integration не разрешены.
+
+Architect зафиксировал docs/sandbox-probe-contract.md. Developer и QA получили
+непересекающиеся файлы для воспроизводимой диагностики и независимых offline
+тестов. RuntimeApproval — аудит реального разрешения, не security capability;
+по умолчанию без него backend не запускается. Fake backend проверяет evaluator,
+но не native enforcement. Core/providers остаются read-only.
+Диагностический модуль src/orchestra/sandbox_probe.py, CLI-пример и 56 независимых
+offline-тестов реализованы. После одного цикла исправлений QA: 56 passed;
+заключительный полный набор: exit 0, 516 passed, 3 skipped in 147.11s.
+SKIP — прежние Windows symlink WinError 1314. Первый полный запуск внутри
+внешнего sandbox имел 514 passed/1 failed/3 skipped из-за taskkill cleanup;
+отдельный повтор прежнего теста вне него: 1 passed, затем полный успешный набор.
+Непроведённая native matrix не заменяется этими результатами.
+Ход и свидетельства: reports/v0.6b-report.md. Backend остаётся blocked по
+явному ограничению пользователя; дальнейшие native попытки не разрешены.
+Reviewer /root/reviewer_v06b одобрил диагностический код и документацию после
+цикла 1; отдельная диагностика accepted, весь v0.6b native backend blocked.
+
+## 25. Просмотр и применение Git-кандидатов v0.7 — 2026-12-09
+
+Пользователь одобрил этап просмотра и применения конкретного Git-кандидата
+после явного согласия. Native MXC/наружные runtime writes по-прежнему запрещены;
+автономные пишущие агенты и core integration не включены. Изменения v0.6b,
+оставшиеся в рабочем дереве, сохранены; root checkout кандидатами не заменялся.
+
+Architect зафиксировал docs/candidate-application-contract.md: API/wire/fixture
+до параллельной работы Developer и QA. Developer создал src/orchestra/candidates.py
+и examples/review_candidate.py; независимый QA — tests/test_candidates.py.
+Реальный Reviewer /root/reviewer_v06b проверяет код и свидетельства, без записи.
+Одновременно не более двух субагентов.
+
+prepare_review сохраняет before/after snapshots, bounded diff, SHA256 и plan_digest.
+Modified/deleted source должен совпасть с raw baseline Git blob; added отсутствует.
+ApplyApproval связывает реальное согласие с конкретным plan_digest и reference:
+это audit trusted caller, не аутентификация. CheckEvidence явно caller-supplied,
+не verified; команды из evidence не выполняются. Apply повторно проверяет bundle,
+plan/snapshots, source HEAD/branch/index и touched files; unrelated dirty сохраняет.
+Backup и journal предшествуют мутациям; ошибки вызывают guarded rollback. Чужой
+added-файл не удаляется по одному совпадению bytes, требуется ownership/identity.
+Hostile-process isolation, общая crash-atomic транзакция и crash recovery не обещаны.
+
+Исправлений два цикла: 1 — ownership added rollback, .git precheck до Git и
+TypeError public evidence; 2 — preallocation overlap service/candidate/source targets.
+Дефекты воспроизведены независимыми регрессиями, ожидания не ослаблялись.
+QA цикла 1: exit 0, 129 passed, 5 skipped; три новых overlap-теста цикла 2:
+exit 0, 3 passed. Windows symlink SKIP — WinError 1314. Всего 137 новых случаев.
+
+Заключительный полный набор завершён: exit 0, **648 passed, 8 skipped in 201.50s**.
+Включены 137 новых случаев (132 PASS/5 SKIP) и прежние 519 (516 PASS/3 SKIP).
+Все восемь SKIP — symlink WinError 1314, не считать PASS. Проверки ownership,
+partial rollback, limits и preallocation overlap прошли. Full suite выполнен
+с workspace-local basetemp вне внешнего sandbox для прежнего taskkill-теста;
+это не MXC и не наружные runtime writes. Финальный Reviewer verdict: approved,
+новых обязательных замечаний нет. v0.7 accepted в области review/apply после
+двух циклов исправлений; техническая изоляция v0.6b остаётся blocked.
+
+Root действительно выполнил disposable Git/export/review/apply и CLI-проверки:
+exit 0, CLI review 0, no-approval apply 2, test-only approved apply 0. Modified,
+deleted, added применены только в synthetic source под .cache; HEAD/branch/index,
+unrelated dirty/untracked сохранены. Свидетельство reports/v0.7-demo.json,
+ход и итоговая приёмка — reports/v0.7-report.md. Никаких root add/commit/push,
+системных установок и live model requests не было.
+
+## 26. Сохранённое решение оператора v0.8 — 2026-12-09
+
+Пользователь одобрил интеграцию accepted результата Orchestrator с review/apply.
+Architect зафиксировал docs/approval-workflow-contract.md до кода; Developer
+создал src/orchestra/approval_workflow.py и examples/run_approval_workflow.py;
+QA независимо подготовил tests/test_approval_workflow.py (62 случая).
+Старые core/candidates/workspaces/providers не менялись, dirty v0.6b/v0.7 сохранены.
+Reviewer /root/reviewer_v06b вручную проверяет код и свидетельства без записи.
+
+prepare_approval принимает TaskSpec и настоящий trusted WorkflowResult accepted,
+проверяет последнего Reviewer и последнюю фактическую группу CheckResult.
+Более ранние ошибки исправленных циклов сохраняются и не мешают staging.
+Evidence берётся из TaskSpec.argv и CheckResult stdout/stderr/exit, не narrative.
+Ticket связывает raw snapshots task/workflow с plan/candidate digest внешним
+approval_digest. Это trusted-caller audit, не аутентификация и не OS аттестация bytes.
+
+load_approval в новом процессе читает pending/terminal состояние; status не решает.
+decide_approval требует явный approve/reject и внешний digest/reference.
+Decision, apply-started marker и snapshot успешно сохраняются до единственного
+вызова v0.7 apply. При незавершённом approve/недостоверном outcome — needs_manual,
+без retry/угадывания по source bytes. Terminal receipt позволяет повторить то же
+решение без новой записи; конфликтующее решение блокируется. Reject не вызывает apply.
+Это process-restart checkpoint, не power-loss transaction/crash recovery.
+
+Для реальной demo/test интеграции собственные закрытые core logs архивируются
+из producer/.cache/workflow в новый sibling workflow-evidence. Оба resolved пути
+проверяются внутри disposable base до rename. WorkflowResult и original run_dir
+передаются неизменёнными; original path исторический, archive явно отмечен.
+Это позволяет строгому Git export сохранять только три fixture changes,
+не ослабляя сканирование ignored/untracked. Файлы кандидата между checks/export
+не меняются. Никакого native MXC/наружных runtime writes/модели/сети не было.
+
+Root действительно выполнил fresh-process CLI demo/status/approve/status/replay
+и отдельный demo/reject/status: exit 0, V08_FRESH_PROCESS_CLI_PASS. Реальные core,
+SubprocessCheckRunner CHECK_V08_OK/exit0, Git/worktree/export и v0.7 участвовали;
+роли demo явно ScriptedAgentRunner, не AI-команда. Применялся только disposable
+source под .cache; HEAD OID/index сохранены, replay не менял journal/receipt,
+отказ сохранил source и не создал apply marker/backup. reports/v0.8-demo.json.
+
+Первый QA: exit 1, 59 passed/2 failed/1 skipped in 182.88s. Два failure — доказанная
+ошибка crash-fixture: replay передавал иной reference, правильно получая blocked.
+QA/Reviewer подтвердили исправление exact reference без изменения needs_manual;
+добавлен paired wrong-reference blocked/noapply. Повтор трёх crash-cases:
+exit 0, 3 passed/59 deselected in 8.60s. Product cycle остаётся 0, код не исправлялся.
+Один SKIP — symlink WinError 1314, не считать PASS.
+
+Заключительный полный набор: exit 0, **709 passed, 9 skipped in 472.07s**.
+Новые 62 случая: 61 PASS/1 SKIP; прежние 656: 648 PASS/8 SKIP. Все девять SKIP —
+symlink WinError 1314. Реальные core/checks/export, fresh-process decisions,
+idempotent replay, crash checkpoints и IO/rollback прошли. Продукт не исправлялся,
+цикл 0. Full suite вне внешнего sandbox нужен для прежнего taskkill-теста;
+все Git/FS fixtures в .cache, native MXC/наружные runtime writes не выполнялись.
+Финальный Reviewer verdict: approved, обязательных замечаний нет. **v0.8 accepted**
+в согласованной области persistent approval coordinator; исправлений продукта 0.
+Свидетельства — reports/v0.8-report.md. Техническая изоляция v0.6b и автономная
+запись агентами остаются blocked; новых разрешений на наружные записи нет.

@@ -327,3 +327,96 @@ Windows. Сохранены [manifest настоящего кандидата](r
 и [свидетельство проверки на текущем проекте](reports/v0.6-root-probe.json).
 В .gitattributes raw `*.bin` помечены `-text -diff -merge`: Git не должен менять
 CRLF-байты, размер и SHA256 или выполнять текстовое слияние этих данных.
+
+## Диагностика native sandbox v0.6b
+
+`src/orchestra/sandbox_probe.py` и `examples/probe_native_sandbox.py` готовят
+синтетическую проверку установленного Codex MXC без модели и системных установок.
+[Контракт](docs/sandbox-probe-contract.md) задаёт отдельные результаты startup,
+own read/write, outside read/write, inheritance и cleanup. Отчёт проверяется
+по фактическим файлам, а непроведённые операции не считаются успешным запретом.
+
+Без явной записи реального разрешения оператора на служебные MXC runtime writes
+в host LOCALAPPDATA backend не запускается. RuntimeApproval — аудит согласия,
+не подтверждённая security capability. Не подставляйте вымышленное разрешение
+для живого запуска. Offline fake backend в тестах проверяет только диагностику.
+
+Строгая native matrix не выполнена: пользователь запретил служебные записи
+вне Orchestra. [Отчёт v0.6b](reports/v0.6b-report.md) отделяет успешный
+startup от ещё не доказанной изоляции. Core/CodexAgentRunner остаются read-only;
+автономная запись и интеграция backend в workflow пока не реализованы.
+
+## Просмотр и применение кандидатов v0.7
+
+`src/orchestra/candidates.py` добавляет отдельные `prepare_review` и
+`apply_candidate`; [контракт](docs/candidate-application-contract.md) задаёт
+формат и ограничения. Экспорт v0.6a по-прежнему только создаёт данные.
+
+`prepare_review(candidate_dir, source_repo=..., workspace=..., review_dir=...)`
+сохраняет plan.json, before/after snapshots, diff, размеры и SHA256. Он проверяет
+совпадение затронутых исходных файлов с Git baseline. Добавляемый путь должен
+отсутствовать. Несвязанные dirty/untracked файлы не читаются и не меняются.
+CheckEvidence — переданные вызывающим кодом записи с provenance
+`caller_supplied_not_verified`; модуль не исполняет эти команды и не подтверждает
+успешность тестов по чужому тексту.
+
+`apply_candidate(plan, workspace=..., apply_dir=...)` без ApplyApproval возвращает
+blocked. После фактического согласия оператора вызывающий код передаёт
+`ApplyApproval(plan_digest, reference)`. Перед записью повторно проверяются
+кандидат, snapshots, исходные bytes, HEAD, ветка и index. Старый digest не подходит
+изменённому плану. Строка reference фиксирует согласие, но не аутентифицирует его.
+
+Применение сохраняет backup, approved plan и journal.jsonl, затем меняет только
+согласованные файлы. При ошибке guarded rollback восстанавливает собственные
+изменения; чужие bytes не затираются. Статусы rolled_back/rollback_failed нужно
+проверять явно. Empty созданные directories могут остаться после отката.
+Нет общей атомарной транзакции, восстановления после сбоя питания или защиты
+от враждебного параллельного процесса. Остановите producers/editors на время
+операции. Git index/refs/commits не изменяются; код кандидата не запускается.
+
+CLI `examples/review_candidate.py` имеет команды `review` и `apply`; `--help`
+показывает аргументы. Review печатает экранированный JSON план. Apply требует
+`--approve-digest` и `--approval-reference`, соответствующие уже полученному
+согласию на конкретный план. Служебные каталоги — новые пути внутри workspace/.cache.
+Автоматическая интеграция с AI workflow и OS sandbox в этот модуль не входят.
+
+## Сохранённое решение оператора v0.8
+
+`src/orchestra/approval_workflow.py` связывает accepted `WorkflowResult` с v0.7.
+[Контракт](docs/approval-workflow-contract.md) описывает три операции:
+
+- `prepare_approval(task, result, candidate_dir, source_repo=..., workspace=..., approval_dir=...)`
+  создаёт review и ticket со статусом pending_approval.
+- `load_approval(approval_dir, workspace=...)` читает сохранённое состояние,
+  не вызывает workflow или применение и работает после перезапуска процесса.
+- `decide_approval(approval_dir, decision, workspace=...)` принимает явный
+  `ApprovalDecision("approve" или "reject", approval_digest, reference)`.
+
+Внешний approval_digest связывает snapshots задачи и результата core с внутренним
+plan_digest. Evidence выводится из команд TaskSpec и последних фактических checks
+WorkflowResult, а не утверждений ролей. Предыдущие ошибки исправленных циклов
+сохраняются в истории. Trusted caller обязан передать настоящий результат core
+и не менять файлы producer между checks и экспортом: это не аттестация bytes ОС.
+
+В ticket сохраняются task/workflow/binding, review, решение и terminal outcome.
+Перед approve apply записываются decision и apply-started marker. При незавершённом
+применении новый процесс возвращает needs_manual и не повторяет запись.
+Повтор того же решения возвращает сохранённый итог, противоположное решение
+блокируется. Reject сохраняет отказ и не вызывает apply. Ошибка сохранения
+результата не выдаётся за успешный applied.
+
+`examples/run_approval_workflow.py` предоставляет `status`, `approve`, `reject`
+и `demo`. Status показывает состояние, digest и путь к review/plan.json.
+Approve/reject требуют явных `--digest` и `--reference` уже полученного решения
+оператора. В CLI используется **approval_digest ticket**, не внутренний digest плана.
+
+Demo создаёт disposable Git source в новом каталоге внутри .cache, запускает
+настоящий core с ScriptedAgentRunner и реальной Python-командой проверки,
+экспортирует кандидат и останавливается на pending_approval. Это scripted demo,
+не AI-команда. Собственные закрытые core logs архивируются в workflow-evidence
+перед строгим экспортом; original WorkflowResult/run_dir остаётся исторической
+записью без переписывания. Исходные файлы кандидата при архивировании не меняются.
+
+Один trusted operator, остановленные editors/producers, без concurrent daemon,
+аутентификации, power-loss transaction или crash recovery. Старый core и runner
+сохраняют API и ограничения; автономная запись агентами не включается.
