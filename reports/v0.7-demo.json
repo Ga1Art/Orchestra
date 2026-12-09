@@ -1,0 +1,21 @@
+{
+  "status": "DISPOSABLE_REVIEW_APPLY_PASS",
+  "run_dir": "C:\\Users\\GalArt\\Orchestra\\.cache\\v07-demo-feaf7e3a736244a887eeb271f2a57168",
+  "review_plan": "C:\\Users\\GalArt\\Orchestra\\.cache\\v07-demo-feaf7e3a736244a887eeb271f2a57168\\artifacts\\review\\plan.json",
+  "plan_digest": "334d89b81431a6c8ef64fd0ed97c5ab3df83141630225cf7ed6d73c426fd841a",
+  "no_approval_status": "blocked",
+  "apply_status": "applied",
+  "journal": "C:\\Users\\GalArt\\Orchestra\\.cache\\v07-demo-feaf7e3a736244a887eeb271f2a57168\\artifacts\\applied\\journal.jsonl",
+  "changes": [
+    "a.txt modified",
+    "gone.txt deleted",
+    "new.txt added"
+  ],
+  "source_head_branch_index_preserved": true,
+  "unrelated_dirty_untracked_preserved": true,
+  "cli_review_exit": 0,
+  "cli_no_approval_exit": 2,
+  "cli_approved_apply_exit": 0,
+  "orchestra_checkout_applied": false,
+  "approval_is_test_only": true
+}
