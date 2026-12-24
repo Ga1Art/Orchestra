@@ -101,7 +101,7 @@ class CodexAgentRunner:
             "issues explaining the reason. Do not claim real checks from narrative assertions."
         )
         prompt = request.instructions + "\n\n" + protocol + "\nREQUEST:\n" + json.dumps(
-            _jsonable(asdict(request)), ensure_ascii=False, allow_nan=False,
+            _jsonable({key: value for key, value in asdict(request).items() if key != "instructions"}), ensure_ascii=False, allow_nan=False,
         ) + "\nREPORT JSON SCHEMA:\n" + json.dumps(schema, ensure_ascii=False)
         try:
             result = self.adapter.run(prompt, cwd=request.workspace,
