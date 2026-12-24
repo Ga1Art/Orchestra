@@ -74,6 +74,10 @@ Architect определяет интерфейсы и критерии приё
 
 [config.yaml](config.yaml) — предварительная декларация, а не настройки Codex. Движок v0.5 получает типизированный `TaskSpec` через Python API и пока не загружает YAML. Инструкция задаёт поведение, механизм запуска создаёт отдельного агента, а оркестратор управляет порядком работ. Ограничения в тексте не заменяют техническую изоляцию.
 
+Подробное [техническое руководство по агентам](docs/agents-technical-guide.md)
+объясняет создание реальных субагентов, передачу корневых правил и инструкций
+ролей, обмен сообщениями, проверки и связь с Python core и применением кандидатов.
+
 ## Payroll Demo — v0.3
 
 Учебный калькулятор находится в `workspace/payroll_demo/`, независимые тесты —
@@ -405,8 +409,12 @@ WorkflowResult, а не утверждений ролей. Предыдущие 
 блокируется. Reject сохраняет отказ и не вызывает apply. Ошибка сохранения
 результата не выдаётся за успешный applied.
 
-`examples/run_approval_workflow.py` предоставляет `status`, `approve`, `reject`
-и `demo`. Status показывает состояние, digest и путь к review/plan.json.
+`examples/run_approval_workflow.py` предоставляет `status`, `show`, `approve`,
+`reject` и `demo`. Status показывает состояние, digest и путь к review/plan.json.
+Show (Pilot 001) выводит сохранённые diff/size/SHA256 и последние checks в escaped
+JSON, без решения, запуска Git/checks или записи в ticket/source. Поле applicability
+остаётся `not_revalidated`: это просмотр сохранённого плана, не проверка текущей
+применимости. Аргументы решения `--digest`/`--reference` для show не принимаются.
 Approve/reject требуют явных `--digest` и `--reference` уже полученного решения
 оператора. В CLI используется **approval_digest ticket**, не внутренний digest плана.
 

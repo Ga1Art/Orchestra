@@ -1,0 +1,10 @@
+{
+  "approval_digest": "ff34c4f4164f5c2539609fd6bdccb64c12b18c67b5a139686c4d3ffec42616f5",
+  "action": "approve",
+  "literal_user_reply": "Давай",
+  "context": "User replied to the concrete reviewed digest in this chat; no new application or decision is created.",
+  "note": "Original PowerShell-to-Python stdin transport replaced Cyrillic in reference with question marks. This supplemental audit preserves the exact user reply without modifying immutable decision or outcome.",
+  "immutable_decision_sha256": "c81760e8fe187cb160020e3a70caba46acdd8010338247f7c4bca0e6d988c257",
+  "immutable_outcome_sha256": "1dae054efafa7788a3be272ecf910d319c8b87be5b96945defb5c6e9d1260e0a",
+  "persisted_reference": "???????????? ?????????? ?????????? digest ff34c4f4164f5c2539609fd6bdccb64c12b18c67b5a139686c4d3ffec42616f5 ??????? ??????? ????? ????????????? ? ???? ???????."
+}

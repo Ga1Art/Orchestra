@@ -1,0 +1,24 @@
+{
+  "approval_digest": "ff34c4f4164f5c2539609fd6bdccb64c12b18c67b5a139686c4d3ffec42616f5",
+  "user_reply": "Давай",
+  "reference": "???????????? ?????????? ?????????? digest ff34c4f4164f5c2539609fd6bdccb64c12b18c67b5a139686c4d3ffec42616f5 ??????? ??????? ????? ????????????? ? ???? ???????.",
+  "status": "applied",
+  "ticket": "C:\\Users\\GalArt\\Orchestra\\.cache\\pilot-001-4a0b717c03ee4b4fb9e5b5d4bfbdeb5f\\ticket-current",
+  "source_head": "df195bd77edb359223df42d8d7ec537e3401908c",
+  "source_index_preserved": true,
+  "source_hashes_match_plan": true,
+  "changed_files": [
+    "examples/run_approval_workflow.py",
+    "tests/test_approval_show.py"
+  ],
+  "receipt": {
+    "schema_version": 1,
+    "status": "applied",
+    "approval_digest": "ff34c4f4164f5c2539609fd6bdccb64c12b18c67b5a139686c4d3ffec42616f5",
+    "apply_status": "applied",
+    "journal": "apply/journal.jsonl",
+    "errors": []
+  },
+  "original_recorded_user_reply": "?????",
+  "consent_clarification": "reports/pilot-001-consent.json"
+}

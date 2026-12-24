@@ -1053,3 +1053,84 @@ idempotent replay, crash checkpoints и IO/rollback прошли. Продукт
 в согласованной области persistent approval coordinator; исправлений продукта 0.
 Свидетельства — reports/v0.8-report.md. Техническая изоляция v0.6b и автономная
 запись агентами остаются blocked; новых разрешений на наружные записи нет.
+
+## 27. Локальный checkpoint и настоящий Pilot 001
+
+Пользователь одобрил локальное сохранение принятых этапов и маленькую практическую
+задачу через реальные роли с последующим решением оператора в v0.8.
+Проверены 19 явных файлов; staged index до начала пуст. Созданы без push:
+7461cfe (диагностика v0.6b), 0a19aa3 (v0.7 review/apply),
+df195bd77edb359223df42d8d7ec537e3401908c (v0.8 и общие документы).
+Рабочие SHA256 после commit совпали с pre-commit manifest; Git blobs проверены
+с учётом text EOL normalization. Глобальные настройки не менялись.
+
+Пилот taskorchestra-pilot-001: read-only CLI show для сохранённого ticket, exact
+JSON changes/diff/size/hash/final checks, без решения и revalidation source.
+Architect зафиксировал docs/pilot-001-contract.md; настоящие Developer и QA
+работают в detached producer .cache/pilot-001-4a0b717c03ee4b4fb9e5b5d4bfbdeb5f/producer
+от df195bd. Dev scope — только examples/run_approval_workflow.py, QA scope —
+tests/test_approval_show.py. Runtime artifacts и отдельные реальные AgentReport
+находятся за пределами producer внутри того же base. Native writer/MXC заблокированы.
+
+Core будет читать настоящие записанные отчёты через RecordedAgentRunner и заново
+выполнит реальные checks. Этот replay не является live AI запуском из core;
+реальные роли запускаются collaboration tools. Потом Git export и v0.8 создадут
+pending ticket для root. Применение root кандидата требует отдельного согласия
+пользователя на конкретный approval_digest; одобрение этапа его не заменяет.
+Ход, результаты и итоговый статус — reports/pilot-001-report.md.
+
+Проверки текущего пилота: QA после исправления CRLF framing 24 PASS/1 symlink SKIP,
+root прежние E2E 2 PASS. Перед approval root обнаружил непереносимый QA guard
+parent/artifacts; old ticket оставлен immutable/superseded/no apply. Ошибка
+воспроизведена в ordinary checkout (1 error), исправлена только test setup,
+обычный checkout с .cache подтвердил 1 PASS, текущий QA smoke 3 PASS.
+Reviewer независимо подтвердил обе корректировки QA и approved точные criteria.
+
+В fresh manager-issued producer материализованы только два проверенных файла
+с сохранением origin и SHA256. Реальный core gate на этой редакции завершён:
+26 PASS/1 SKIP in 77.40s, exit 0, actual WorkflowResult accepted. Native live AI
+внутри core не запускался — это replay реальных внешних collaboration reports.
+Новый ticket-current pending_approval; approval_digest:
+ff34c4f4164f5c2539609fd6bdccb64c12b18c67b5a139686c4d3ffec42616f5.
+На этапе подготовки root examples и новый test ещё не применялись;
+preview reports/pilot-001-review.md, отдельное согласие было запрошено на этот digest.
+
+Пользователь явно подтвердил этот конкретный digest ответом «Давай». Root штатным
+v0.8 approve применил ровно CLI и новый testfile, exit 0 / applied; source hashes
+совпали с plan, HEAD/index сохранены, backup/journal/receipt проверены. Новый
+root show на applied ticket exit 0. Независимый post-apply QA из обычного ROOT:
+24 PASS/1 symlink SKIP in 107.80s, exit 0, все 25 новых случаев. README обновлён
+описанием show; новых коммитов/push после применения нет.
+
+QA обнаружил потерю кириллицы в исходном служебном reference из-за PowerShell
+stdin transport. Immutable decision/outcome не менялись; точное user «Давай»
+и hashes original receipt добавлены в reports/pilot-001-consent.json. Аудит
+сохраняет и первоначальную запись, это не повторная операция. Итог применения
+reports/pilot-001-application.json, актуальное show reports/pilot-001-applied-preview.json.
+Финальное post-apply Reviewer approved, обязательных замечаний нет. **Pilot 001
+accepted**, применение applied, Developer fix cycles 0. Техническая изоляция
+остаётся blocked; native writer/global settings/push не включались.
+
+## 28. Техническое руководство по агентам — 2026-12-23
+
+По запросу пользователя создан docs/agents-technical-guide.md: реальное создание
+subagents через текущие runtime tools, карта корневых файлов, явная передача
+AGENTS/полного текста роли/task/scopes/criteria/cycle, context/shared filesystem,
+обмен сообщениями, проверки/ревью/лимит исправлений и три уровня статусов.
+Отдельно объяснены Python core/runners, Scripted/Recorded/live внешние роли,
+read-only CodexAgentRunner и фактический Pilot 001. Есть Mermaid, таблицы,
+полный Developer packet и корректный машинный JSON AgentReport.
+
+Реально работали /root/docs_architect, /root/docs_developer, /root/docs_qa,
+/root/docs_reviewer; максимум два одновременно, разные области записи.
+Использован openai-docs; общие Codex факты сверены с официальными AGENTS/Subagents
+guide, конкретные Orchestra claims — с текущим кодом и правилами.
+После одного цикла исправлений QA: пять документных assertion-групп exit 0,
+23 local links и один JSON принят настоящим parse_agent_report; полный текст
+Developer совпадает с agents/developer.md. Финальное Reviewer approved,
+обязательных замечаний нет. Итог задачи accepted.
+
+README дополнен навигацией, отчёт reports/agents-technical-guide-report.md.
+Код/AGENTS/роли/workflow/config не менялись, pytest для Markdown не запускались.
+Mermaid renderer и неприменимый YAML parse не заявлялись успешными. Существующие
+изменения Pilot 001 сохранены, новых commit/push и настроек не было.

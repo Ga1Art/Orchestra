@@ -1,0 +1,37 @@
+{
+  "event": "PENDING",
+  "task_id": "taskorchestra-pilot-001",
+  "base": "C:\\Users\\GalArt\\Orchestra\\.cache\\pilot-001-4a0b717c03ee4b4fb9e5b5d4bfbdeb5f",
+  "baseline": "df195bd77edb359223df42d8d7ec537e3401908c",
+  "original_role_workspace": "C:\\Users\\GalArt\\Orchestra\\.cache\\pilot-001-4a0b717c03ee4b4fb9e5b5d4bfbdeb5f\\producer",
+  "validation_producer": "C:\\Users\\GalArt\\Orchestra\\.cache\\pilot-001-4a0b717c03ee4b4fb9e5b5d4bfbdeb5f\\validated-producer",
+  "materialized": [
+    {
+      "path": "examples/run_approval_workflow.py",
+      "size": 10948,
+      "sha256": "3cb73f6fa8907f1fd5f4953c8e87350ba937c8ef47987b3781c10f32c2146943"
+    },
+    {
+      "path": "tests/test_approval_show.py",
+      "size": 21735,
+      "sha256": "8cc293307dc0f916c08705a0b749f2bd77f2c7ed496c825b07d4d0e56fb4c800"
+    }
+  ],
+  "role_execution": "Real collaboration reports, trusted exact-byte copy, core replay plus real checks; no live AI in core",
+  "approval_dir": "C:\\Users\\GalArt\\Orchestra\\.cache\\pilot-001-4a0b717c03ee4b4fb9e5b5d4bfbdeb5f\\ticket-current",
+  "approval_digest": "ff34c4f4164f5c2539609fd6bdccb64c12b18c67b5a139686c4d3ffec42616f5",
+  "plan": "C:\\Users\\GalArt\\Orchestra\\.cache\\pilot-001-4a0b717c03ee4b4fb9e5b5d4bfbdeb5f\\ticket-current\\review\\plan.json",
+  "checks": [
+    {
+      "check_id": "pilot-checks",
+      "returncode": 0,
+      "stdout": ".....................s.....                                              [100%]\r\n=========================== short test summary info ===========================\r\nSKIPPED [1] tests\\test_approval_show.py:431: OS did not permit symlink: [WinError 1314] ������ �� �������� ���������� �������: 'C:\\\\Users\\\\GalArt\\\\Orchestra\\\\.cache\\\\pilot-001-4a0b717c03ee4b4fb9e5b5d4bfbdeb5f\\\\artifacts\\\\core-pytest-current\\\\test_linked_plan_is_not_follow1\\\\.cache\\\\synthetic-plan-target.json' -> 'C:\\\\Users\\\\GalArt\\\\Orchestra\\\\.cache\\\\pilot-001-4a0b717c03ee4b4fb9e5b5d4bfbdeb5f\\\\artifacts\\\\core-pytest-current\\\\test_linked_plan_is_not_follow1\\\\.cache\\\\ticket\\\\review\\\\plan.json'\r\n26 passed, 1 skipped in 77.40s (0:01:17)\r\n",
+      "stderr": ""
+    }
+  ],
+  "original_workflow_run_dir": "C:\\Users\\GalArt\\Orchestra\\.cache\\pilot-001-4a0b717c03ee4b4fb9e5b5d4bfbdeb5f\\validated-producer\\.cache\\pilot-validation",
+  "archived_workflow_evidence": "C:\\Users\\GalArt\\Orchestra\\.cache\\pilot-001-4a0b717c03ee4b4fb9e5b5d4bfbdeb5f\\artifacts\\workflow-evidence-current",
+  "superseded_ticket": "C:\\Users\\GalArt\\Orchestra\\.cache\\pilot-001-4a0b717c03ee4b4fb9e5b5d4bfbdeb5f\\ticket",
+  "superseded_approval_digest": "222628553a29585e7f825888350ef456f650cf576a0710046dcf771a9774e653",
+  "source_applied": false
+}

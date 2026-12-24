@@ -102,20 +102,78 @@ def _demo(workspace, run_dir):
     return state
 
 
+def _show(workspace, approval_dir):
+    """Project a validated saved review, without revalidating source state."""
+    from orchestra import approval_workflow as approvals
+    from orchestra import candidates as validators
+    summary = dict(schema_version=1, status="blocked", approval_digest=None,
+                   plan_digest=None, applicability="not_revalidated", changes=[],
+                   final_checks=[], errors=[])
+    try:
+        state = load_approval(approval_dir, workspace=workspace)
+        summary.update(status=state.status, approval_digest=state.approval_digest,
+                       errors=list(state.errors))
+        if state.plan is None:
+            return summary
+        root, directory = approvals._ticket_path(approval_dir, workspace)
+        plan_path = validators._path(state.plan, "review plan")
+        if plan_path != directory / "review/plan.json":
+            raise ValueError("unexpected saved review plan path")
+        # A second read must remain bound to the digest checked by the loader.
+        # Neither an internally rehashed plan nor a replaced binding may change
+        # the displayed diff under the earlier approval digest.
+        binding, _ = validators._json(directory / "binding.json")
+        approvals._version(binding, approvals._BINDING)
+        body = {key: value for key, value in binding.items() if key != "approval_digest"}
+        digest = validators._hash(validators._canonical(body))
+        if digest != state.approval_digest or binding["approval_digest"] != digest:
+            raise ValueError("saved approval binding changed during show")
+        plan, _source, _candidate, _snapshots, _raw = validators._plan(plan_path, root)
+        if plan["plan_digest"] != binding["plan_digest"]:
+            raise ValueError("saved review plan changed during show")
+        change_fields = ("path", "action", "before_size", "before_sha256", "after_size",
+                         "after_sha256", "diff_kind", "diff", "diff_truncated")
+        changes = [{key: change[key] for key in change_fields} for change in plan["changes"]]
+        checks = []
+        for evidence in plan["check_evidence"]:
+            result = json.loads(evidence["result"], object_pairs_hook=validators._object,
+                                parse_constant=validators._constant)
+            validators._keys(result, {"check_id", "status", "stdout", "stderr", "errors"})
+            for key in ("check_id", "status", "stdout", "stderr"):
+                if not isinstance(result[key], str):
+                    raise ValueError("invalid saved check string")
+                result[key].encode("utf-8")
+            if not isinstance(result["errors"], list) or not all(isinstance(e, str) for e in result["errors"]):
+                raise ValueError("invalid saved check errors")
+            checks.append(dict(check_id=result["check_id"], command=evidence["command"],
+                status=result["status"], returncode=evidence["returncode"], stdout=result["stdout"],
+                stderr=result["stderr"], errors=result["errors"], provenance=evidence["provenance"]))
+        summary.update(plan_digest=plan["plan_digest"], changes=changes, final_checks=checks)
+    except (TypeError, ValueError, OSError, RecursionError) as error:
+        summary.update(status="needs_manual" if summary["status"] == "needs_manual" else "blocked",
+                       approval_digest=None, plan_digest=None, changes=[], final_checks=[],
+                       errors=[str(error).encode("utf-8", errors="backslashreplace").decode("utf-8")])
+    return summary
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("status", "approve", "reject"):
+    for name in ("status", "show", "approve", "reject"):
         command = commands.add_parser(name)
         command.add_argument("--workspace", type=Path, required=True)
         command.add_argument("--approval-dir", type=Path, required=True)
-        if name != "status":
+        if name not in ("status", "show"):
             command.add_argument("--digest", required=True)
             command.add_argument("--reference", required=True)
     demo = commands.add_parser("demo", help="scripted actual core/Git demonstration; stops before approval")
     demo.add_argument("--workspace", type=Path, required=True)
     demo.add_argument("--run-dir", type=Path, required=True)
     args = parser.parse_args()
+    if args.command == "show":
+        summary = _show(args.workspace, args.approval_dir)
+        print(json.dumps(summary, ensure_ascii=True, allow_nan=False, indent=2))
+        return 0 if summary["status"] in ("pending_approval", "rejected", "applied") else 1 if summary["status"] in ("rolled_back", "rollback_failed") else 2
     if args.command == "status":
         state = load_approval(args.approval_dir, workspace=args.workspace)
     elif args.command in ("approve", "reject"):
